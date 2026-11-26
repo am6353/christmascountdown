@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Christmas Countdown 2026 🎅</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    min-height:100vh;
+    padding:8px;
+}
+
+h1{
+    text-align:center;
+    font-size:2rem;
+    margin-bottom:10px;
+}
+
+.calendar{
+    width:100%;
+    margin:0 auto;
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:8px;
+}
+
+@media (min-width:1600px){
+    .calendar{
+        grid-template-columns:repeat(7,1fr);
+    }
+}
+
+.day{
+    overflow:hidden;
+    border-radius:14px;
+    cursor:pointer;
+    aspect-ratio:1/1;
+    background:#111827;
+    box-shadow:0 4px 10px rgba(0,0,0,.3);
+    transition:transform .2s ease;
+}
+
+.day:hover{
+    transform:scale(1.03);
+}
+
+.day.opened{
+    cursor:zoom-in;
+}
+
+.day img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.95);
+    z-index:9999;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.modal-gallery{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:20px;
+    width:100%;
+    max-width:1800px;
+}
+
+.modal-content{
+    width:45%;
+    max-height:90vh;
+    object-fit:contain;
+    border-radius:12px;
+}
+
+.close{
+    position:absolute;
+    top:15px;
+    right:25px;
+    font-size:50px;
+    color:white;
+    cursor:pointer;
+    user-select:none;
+}
+
+.nav-btn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    background:rgba(0,0,0,.75);
+    color:white;
+    border:none;
+    font-size:3rem;
+    cursor:pointer;
+    padding:10px 20px;
+    border-radius:12px;
+    z-index:10000;
+}
+
+.nav-btn:hover{
+    background:rgba(255,255,255,.15);
+}
+
+.nav-left{
+    left:20px;
+}
+
+.nav-right{
+    right:20px;
+}
+
+@media(max-width:900px){
+
+    .calendar{
+        grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:6px;
+    }
+
+    .modal-gallery{
+        flex-direction:column;
+    }
+
+    .modal-content{
+        width:95%;
+        max-height:42vh;
+    }
+
+    .nav-btn{
+        font-size:2rem;
+        padding:8px 14px;
+    }
+}
+
+@media(max-width:500px){
+
+    .calendar{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    h1{
+        font-size:1.5rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>🎄 Christmas Countdown 2026 🎅</h1>
+
+<div id="calendar" class="calendar"></div>
+
+<div id="imageModal" class="modal">
+
+    <button id="prevBtn" class="nav-btn nav-left">❮</button>
+    <button id="nextBtn" class="nav-btn nav-right">❯</button>
+
+    <span class="close">&times;</span>
+
+    <div class="modal-gallery">
+        <img id="modalImage1" class="modal-content" alt="">
+        <img id="modalImage2" class="modal-content" alt="">
+    </div>
+</div>
+
+<script>
+const calendar = document.getElementById("calendar");
+const modal = document.getElementById("imageModal");
+const modalImage1 = document.getElementById("modalImage1");
+const modalImage2 = document.getElementById("modalImage2");
+const closeBtn = document.querySelector(".close");
+
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+const openedDays = [];
+let currentModalDay = null;
+
+function setImage(img, png, jpg){
+    img.onerror = function(){
+        this.onerror = null;
+        this.src = jpg;
+    };
+    img.src = png;
+}
+
+function showDay(day){
+
+    currentModalDay = day;
+
+    setImage(
+        modalImage1,
+        `images/img${day}-1.png`,
+        `images/img${day}-1.jpg`
+    );
+
+    setImage(
+        modalImage2,
+        `images/img${day}-2.png`,
+        `images/img${day}-2.jpg`
+    );
+
+    modal.style.display = "flex";
+}
+
+for(let day = 1; day <= 25; day++){
+
+    const door = document.createElement("div");
+    door.className = "day";
+
+    const img = document.createElement("img");
+
+    let opened = false;
+
+    setImage(
+        img,
+        `images/img${day}-1.png`,
+        `images/img${day}-1.jpg`
+    );
+
+    door.appendChild(img);
+
+    door.addEventListener("click", function(){
+
+        if(opened === false){
+
+            opened = true;
+            door.classList.add("opened");
+
+            if(!openedDays.includes(day)){
+                openedDays.push(day);
+            }
+
+            setImage(
+                img,
+                `images/img${day}-2.png`,
+                `images/img${day}-2.jpg`
+            );
+
+            return;
+        }
+
+        showDay(day);
+    });
+
+    calendar.appendChild(door);
+}
+
+prevBtn.addEventListener("click", function(e){
+
+    e.stopPropagation();
+
+    if(openedDays.length === 0) return;
+
+    let index = openedDays.indexOf(currentModalDay);
+
+    index--;
+
+    if(index < 0){
+        index = openedDays.length - 1;
+    }
+
+    showDay(openedDays[index]);
+});
+
+nextBtn.addEventListener("click", function(e){
+
+    e.stopPropagation();
+
+    if(openedDays.length === 0) return;
+
+    let index = openedDays.indexOf(currentModalDay);
+
+    index++;
+
+    if(index >= openedDays.length){
+        index = 0;
+    }
+
+    showDay(openedDays[index]);
+});
+
+closeBtn.addEventListener("click", function(){
+    modal.style.display = "none";
+});
+
+modal.addEventListener("click", function(e){
+    if(e.target === modal){
+        modal.style.display = "none";
+    }
+});
+
+document.addEventListener("keydown", function(e){
+
+    if(modal.style.display === "flex"){
+
+        if(e.key === "ArrowLeft"){
+            prevBtn.click();
+        }
+
+        if(e.key === "ArrowRight"){
+            nextBtn.click();
+        }
+    }
+
+    if(e.key === "Escape"){
+        modal.style.display = "none";
+    }
+});
+</script>
+
+</body>
+</html>
