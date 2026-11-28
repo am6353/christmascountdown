@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎄 Christmas Countdown 2026 🎅</title>
+<title>Christmas Countdown 2026</title>
 
 <style>
 *{
@@ -14,8 +14,8 @@
 
 body{
     font-family:Arial, Helvetica, sans-serif;
-    background:linear-gradient(135deg,#0f172a,#1e293b);
-    color:white;
+    background:linear-gradient(135deg,#8b0000,#c1121f);
+    color:#064e3b;
     min-height:100vh;
     padding:8px;
 }
@@ -24,12 +24,13 @@ h1{
     text-align:center;
     font-size:2rem;
     margin-bottom:10px;
+    color:#064e3b;
+    text-shadow:2px 2px rgba(255,255,255,.2);
 }
 
 .calendar{
     width:100%;
     margin:0 auto;
-
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
     gap:8px;
@@ -45,7 +46,6 @@ h1{
     overflow:hidden;
     border-radius:14px;
     cursor:pointer;
-    aspect-ratio:1/1;
     background:#111827;
     box-shadow:0 4px 10px rgba(0,0,0,.3);
     transition:transform .2s ease;
@@ -55,14 +55,19 @@ h1{
     transform:scale(1.03);
 }
 
+.day.locked{
+    opacity:.55;
+    filter:grayscale(100%);
+}
+
 .day.opened{
     cursor:zoom-in;
+    outline:3px solid gold;
 }
 
 .day img{
     width:100%;
-    height:100%;
-    object-fit:cover;
+    height:auto;
     display:block;
 }
 
@@ -129,6 +134,31 @@ h1{
     right:20px;
 }
 
+#snow{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:5000;
+}
+
+.snowflake{
+    position:absolute;
+    color:white;
+    user-select:none;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    from{
+        transform:translateY(-50px);
+    }
+
+    to{
+        transform:translateY(110vh);
+    }
+}
+
 @media(max-width:900px){
 
     .calendar{
@@ -165,7 +195,13 @@ h1{
 </head>
 <body>
 
-<h1>🎄 Christmas Countdown 2026 🎅</h1>
+<div id="snow"></div>
+
+<audio id="bgMusic" loop>
+    <source src="bg-music.mp3" type="audio/mpeg">
+</audio>
+
+<h1>Christmas Countdown 2026</h1>
 
 <div id="calendar" class="calendar"></div>
 
@@ -180,6 +216,7 @@ h1{
         <img id="modalImage1" class="modal-content" alt="">
         <img id="modalImage2" class="modal-content" alt="">
     </div>
+
 </div>
 
 <script>
@@ -192,8 +229,11 @@ const closeBtn = document.querySelector(".close");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 
+const bgMusic = document.getElementById("bgMusic");
+
 const openedDays = [];
 let currentModalDay = null;
+let musicStarted = false;
 
 function setImage(img, png, jpg){
     img.onerror = function(){
@@ -227,6 +267,10 @@ for(let day = 1; day <= 25; day++){
     const door = document.createElement("div");
     door.className = "day";
 
+    if(day > 1){
+        door.classList.add("locked");
+    }
+
     const img = document.createElement("img");
 
     let opened = false;
@@ -243,11 +287,22 @@ for(let day = 1; day <= 25; day++){
 
         if(opened === false){
 
+            if(day > 1 && !openedDays.includes(day - 1)){
+                return;
+            }
+
             opened = true;
+
             door.classList.add("opened");
 
             if(!openedDays.includes(day)){
                 openedDays.push(day);
+            }
+
+            const nextDoor = calendar.children[day];
+
+            if(nextDoor){
+                nextDoor.classList.remove("locked");
             }
 
             setImage(
@@ -326,6 +381,42 @@ document.addEventListener("keydown", function(e){
         modal.style.display = "none";
     }
 });
+
+document.addEventListener("click", () => {
+
+    if(!musicStarted){
+
+        musicStarted = true;
+
+        bgMusic.play().catch(() => {});
+    }
+
+}, { once:true });
+
+function createSnowflake(){
+
+    const snow = document.getElementById("snow");
+
+    const flake = document.createElement("div");
+
+    flake.className = "snowflake";
+    flake.textContent = "❄";
+
+    flake.style.left = Math.random() * 100 + "vw";
+    flake.style.fontSize = (10 + Math.random() * 20) + "px";
+
+    const duration = 6 + Math.random() * 8;
+
+    flake.style.animationDuration = duration + "s";
+
+    snow.appendChild(flake);
+
+    setTimeout(() => {
+        flake.remove();
+    }, duration * 1000);
+}
+
+setInterval(createSnowflake, 150);
 </script>
 
 </body>
