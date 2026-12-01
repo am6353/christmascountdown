@@ -22,10 +22,11 @@ body{
 
 h1{
     text-align:center;
-    font-size:2rem;
-    margin-bottom:10px;
-    color:#064e3b;
-    text-shadow:2px 2px rgba(255,255,255,.2);
+    font-size:2.3rem;
+    margin-bottom:12px;
+    color:#fff8dc;
+    font-weight:900;
+    letter-spacing:1px;
 }
 
 .calendar{
@@ -79,21 +80,23 @@ h1{
     z-index:9999;
     justify-content:center;
     align-items:center;
-    padding:20px;
+    padding:10px;
 }
 
 .modal-gallery{
     display:flex;
     justify-content:center;
     align-items:center;
-    gap:20px;
+    gap:10px;
     width:100%;
-    max-width:1800px;
+    max-width:2200px;
+    height:100%;
 }
 
 .modal-content{
-    width:45%;
-    max-height:90vh;
+    width:48%;
+    max-width:1200px;
+    max-height:95vh;
     object-fit:contain;
     border-radius:12px;
 }
@@ -153,14 +156,12 @@ h1{
     from{
         transform:translateY(-50px);
     }
-
     to{
         transform:translateY(110vh);
     }
 }
 
 @media(max-width:900px){
-
     .calendar{
         grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
         gap:6px;
@@ -168,11 +169,16 @@ h1{
 
     .modal-gallery{
         flex-direction:column;
+        justify-content:center;
+        gap:5px;
+        height:100%;
     }
 
     .modal-content{
-        width:95%;
-        max-height:42vh;
+        width:100%;
+        max-width:none;
+        max-height:48vh;
+        object-fit:contain;
     }
 
     .nav-btn{
@@ -182,17 +188,18 @@ h1{
 }
 
 @media(max-width:500px){
-
     .calendar{
         grid-template-columns:repeat(2,1fr);
     }
 
     h1{
-        font-size:1.5rem;
+        font-size:1.6rem;
     }
 }
 </style>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🎄</text></svg>'>
 </head>
+
 <body>
 
 <div id="snow"></div>
@@ -206,7 +213,6 @@ h1{
 <div id="calendar" class="calendar"></div>
 
 <div id="imageModal" class="modal">
-
     <button id="prevBtn" class="nav-btn nav-left">❮</button>
     <button id="nextBtn" class="nav-btn nav-right">❯</button>
 
@@ -216,7 +222,6 @@ h1{
         <img id="modalImage1" class="modal-content" alt="">
         <img id="modalImage2" class="modal-content" alt="">
     </div>
-
 </div>
 
 <script>
@@ -225,15 +230,27 @@ const modal = document.getElementById("imageModal");
 const modalImage1 = document.getElementById("modalImage1");
 const modalImage2 = document.getElementById("modalImage2");
 const closeBtn = document.querySelector(".close");
-
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
-
 const bgMusic = document.getElementById("bgMusic");
 
 const openedDays = [];
 let currentModalDay = null;
 let musicStarted = false;
+
+/* Date-based door unlocking */
+const now = new Date();
+const currentYear = now.getFullYear();
+const currentMonth = now.getMonth();
+
+let unlockedDay = 0;
+
+if(currentYear > 2026){
+    unlockedDay = 25;
+}
+else if(currentYear === 2026 && currentMonth === 11){
+    unlockedDay = Math.min(now.getDate(), 25);
+}
 
 function setImage(img, png, jpg){
     img.onerror = function(){
@@ -244,7 +261,6 @@ function setImage(img, png, jpg){
 }
 
 function showDay(day){
-
     currentModalDay = day;
 
     setImage(
@@ -267,12 +283,11 @@ for(let day = 1; day <= 25; day++){
     const door = document.createElement("div");
     door.className = "day";
 
-    if(day > 1){
+    if(day > unlockedDay){
         door.classList.add("locked");
     }
 
     const img = document.createElement("img");
-
     let opened = false;
 
     setImage(
@@ -287,22 +302,15 @@ for(let day = 1; day <= 25; day++){
 
         if(opened === false){
 
-            if(day > 1 && !openedDays.includes(day - 1)){
+            if(day > unlockedDay){
                 return;
             }
 
             opened = true;
-
             door.classList.add("opened");
 
             if(!openedDays.includes(day)){
                 openedDays.push(day);
-            }
-
-            const nextDoor = calendar.children[day];
-
-            if(nextDoor){
-                nextDoor.classList.remove("locked");
             }
 
             setImage(
@@ -321,7 +329,6 @@ for(let day = 1; day <= 25; day++){
 }
 
 prevBtn.addEventListener("click", function(e){
-
     e.stopPropagation();
 
     if(openedDays.length === 0) return;
@@ -338,7 +345,6 @@ prevBtn.addEventListener("click", function(e){
 });
 
 nextBtn.addEventListener("click", function(e){
-
     e.stopPropagation();
 
     if(openedDays.length === 0) return;
@@ -385,9 +391,7 @@ document.addEventListener("keydown", function(e){
 document.addEventListener("click", () => {
 
     if(!musicStarted){
-
         musicStarted = true;
-
         bgMusic.play().catch(() => {});
     }
 
@@ -396,7 +400,6 @@ document.addEventListener("click", () => {
 function createSnowflake(){
 
     const snow = document.getElementById("snow");
-
     const flake = document.createElement("div");
 
     flake.className = "snowflake";
